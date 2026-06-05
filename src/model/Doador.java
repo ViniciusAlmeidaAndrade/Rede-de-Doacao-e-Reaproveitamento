@@ -13,6 +13,17 @@ public class Doador extends Usuario {
         this.tipoDoador = tipoDoador;
     }
 
+    public Doador (int id,
+                         String nome,
+                         String telefone,
+                         String endereco,
+                         String tipoDoador,
+                         String email,
+                         String senha) {
+        super(id, nome, telefone, endereco, email, senha);
+        this.tipoDoador = tipoDoador;
+    }
+
     public String getTipoDoador(){
         return tipoDoador;
     }

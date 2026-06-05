@@ -26,6 +26,26 @@ public class Solicitacao {
         this.dataSolicitacao = dataSolicitacao;
     }
 
+    public Solicitacao(int id,
+                       Beneficiario beneficiario,
+                       ItemDoacao itemDoacao,
+                       int quantidadeSolicitada,
+                       String justificativa,
+                       String status,
+                       String dataSolicitacao) {
+        this.id = id;
+        this.beneficiario = beneficiario;
+        this.itemDoacao = itemDoacao;
+        this.quantidadeSolicitada = quantidadeSolicitada;
+        this.justificativa = justificativa;
+        this.status = status;
+        this.dataSolicitacao = dataSolicitacao;
+
+        if (id >= contadorId) {
+            contadorId = id + 1;
+        }
+    }
+
     public int getId() {
         return id;
     }

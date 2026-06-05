@@ -1,5 +1,7 @@
 package middleware;
 
+import exception.RegraDeNegocioException;
+
 import java.util.Scanner;
 
 public class LeitorEntrada {
@@ -31,6 +33,20 @@ public class LeitorEntrada {
                 return Integer.parseInt(valor);
             } catch (NumberFormatException e) {
                 System.out.println("Digite um número inteiro válido.");
+            }
+        }
+    }
+
+    public String lerOpcaoValida(String mensagem, String nomeCampo, String[] opcoesPermitidas, Validacoes validacoes) {
+        while (true) {
+            try {
+                return validacoes.normalizarOpcao(
+                        lerTextoObrigatorio(mensagem),
+                        nomeCampo,
+                        opcoesPermitidas
+                );
+            } catch (RegraDeNegocioException e) {
+                System.out.println(e.getMessage());
             }
         }
     }

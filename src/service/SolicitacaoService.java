@@ -4,10 +4,15 @@ import exception.RegraDeNegocioException;
 import middleware.LeitorEntrada;
 import middleware.Validacoes;
 import model.Beneficiario;
+import model.DoacaoEfetivada;
 import model.ItemDoacao;
 import model.Solicitacao;
+import repository.ConexaoBanco;
 import repository.DadosRepository;
 
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -58,6 +63,7 @@ public class SolicitacaoService {
         );
 
         repository.getSolicitacoes().add(solicitacao);
+        salvarSolicitacaoNoBanco(solicitacao);
         System.out.println("Solicitacao criada com sucesso! " + solicitacao);
     }
 
@@ -73,10 +79,11 @@ public class SolicitacaoService {
     public void filtrarSolicitacoesPorStatus() {
         validacoes.validarListaNaoVazia(repository.getSolicitacoes(), "solicitacoes cadastradas");
 
-        String status = validacoes.normalizarOpcao(
-                leitor.lerTextoObrigatorio("Status para filtro [Pendente/Aprovada/Recusada/Cancelada/Concluida]: "),
+        String status = leitor.lerOpcaoValida(
+                "Status para filtro [Pendente/Aprovada/Recusada/Cancelada/Concluida]: ",
                 "status",
-                new String[]{"Pendente", "Aprovada", "Recusada", "Cancelada", "Concluida"}
+                new String[]{"Pendente", "Aprovada", "Recusada", "Cancelada", "Concluida"},
+                validacoes
         );
 
         List<Solicitacao> solicitacoesFiltradas = new ArrayList<>();
@@ -103,10 +110,11 @@ public class SolicitacaoService {
 
         int idSolicitacao = leitor.lerInteiro("Informe o ID da solicitacao: ");
         Solicitacao solicitacao = buscarSolicitacaoPorId(idSolicitacao);
-        String novoStatus = validacoes.normalizarOpcao(
-                leitor.lerTextoObrigatorio("Novo status [Aprovada/Recusada/Cancelada/Concluida]: "),
+        String novoStatus = leitor.lerOpcaoValida(
+                "Novo status [Aprovada/Recusada/Cancelada/Concluida]: ",
                 "novo status",
-                new String[]{"Aprovada", "Recusada", "Cancelada", "Concluida"}
+                new String[]{"Aprovada", "Recusada", "Cancelada", "Concluida"},
+                validacoes
         );
 
         aplicarMudancaStatus(solicitacao, novoStatus);
@@ -123,17 +131,33 @@ public class SolicitacaoService {
                         solicitacao.getQuantidadeSolicitada()
                 );
                 solicitacao.setStatus("Aprovada");
+                atualizarSolicitacaoNoBanco(solicitacao);
                 return;
             }
 
             if (novoStatus.equalsIgnoreCase("Recusada") || novoStatus.equalsIgnoreCase("Cancelada")) {
                 solicitacao.setStatus(novoStatus);
+                atualizarSolicitacaoNoBanco(solicitacao);
                 return;
             }
         }
 
         if (statusAtual.equalsIgnoreCase("Aprovada") && novoStatus.equalsIgnoreCase("Concluida")) {
+            String dataEntrega = leitor.lerTextoObrigatorio("Informe a Data da entrega: ");
+
+            DoacaoEfetivada doacaoEfetivada = new DoacaoEfetivada(
+                    solicitacao.getItemDoacao(),
+                    solicitacao.getQuantidadeSolicitada(),
+                    solicitacao.getItemDoacao().getDoador(),
+                    solicitacao.getBeneficiario(),
+                    dataEntrega
+            );
+
+            repository.getDoacoesEfetivadas().add(doacaoEfetivada);
             solicitacao.setStatus("Concluida");
+            salvarDoacaoNoBanco(doacaoEfetivada);
+            atualizarSolicitacaoNoBanco(solicitacao);
+            System.out.println("Doacao registrada no relatorio: " + doacaoEfetivada);
             return;
         }
 
@@ -160,6 +184,75 @@ public class SolicitacaoService {
         }
 
         throw new RegraDeNegocioException("Solicitacao nao encontrada para o ID informado.");
+    }
+
+    private void salvarSolicitacaoNoBanco(Solicitacao solicitacao) {
+        String sql = """
+            INSERT INTO solicitacoes (
+                id, beneficiario_id, item_id, quantidade_solicitada, justificativa, status, data_solicitacao
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+            """;
+
+        try (Connection conexao = ConexaoBanco.conectar();
+             PreparedStatement ps = conexao.prepareStatement(sql)) {
+
+            ps.setInt(1, solicitacao.getId());
+            ps.setInt(2, solicitacao.getBeneficiario().getId());
+            ps.setInt(3, solicitacao.getItemDoacao().getId());
+            ps.setInt(4, solicitacao.getQuantidadeSolicitada());
+            ps.setString(5, solicitacao.getJustificativa());
+            ps.setString(6, solicitacao.getStatus());
+            ps.setString(7, solicitacao.getDataSolicitacao());
+
+            ps.executeUpdate();
+
+        } catch (SQLException e) {
+            System.out.println("Erro ao salvar solicitacao no banco: " + e.getMessage());
+        }
+    }
+
+    private void atualizarSolicitacaoNoBanco(Solicitacao solicitacao) {
+        String sql = """
+            UPDATE solicitacoes SET status = ? WHERE id = ?
+            """;
+
+        try (Connection conexao = ConexaoBanco.conectar();
+             PreparedStatement ps = conexao.prepareStatement(sql)) {
+
+            ps.setString(1, solicitacao.getStatus());
+            ps.setInt(2, solicitacao.getId());
+
+            ps.executeUpdate();
+
+        } catch (SQLException e) {
+            System.out.println("Erro ao atualizar solicitacao no banco: " + e.getMessage());
+        }
+    }
+
+    private void salvarDoacaoNoBanco(DoacaoEfetivada doacao) {
+        String sql = """
+            INSERT INTO doacoes_efetivadas (
+                id, item_id, quantidade_entregue, doador_id, beneficiario_id, data_entrega
+            )
+            VALUES (?, ?, ?, ?, ?, ?)
+            """;
+
+        try (Connection conexao = ConexaoBanco.conectar();
+             PreparedStatement ps = conexao.prepareStatement(sql)) {
+
+            ps.setInt(1, doacao.getId());
+            ps.setInt(2, doacao.getItemDoacao().getId());
+            ps.setInt(3, doacao.getQuantidadeEntregue());
+            ps.setInt(4, doacao.getDoador().getId());
+            ps.setInt(5, doacao.getBeneficiario().getId());
+            ps.setString(6, doacao.getDataEntrega());
+
+            ps.executeUpdate();
+
+        } catch (SQLException e) {
+            System.out.println("Erro ao salvar doacao no banco: " + e.getMessage());
+        }
     }
 
     private void listarBeneficiariosResumido() {
