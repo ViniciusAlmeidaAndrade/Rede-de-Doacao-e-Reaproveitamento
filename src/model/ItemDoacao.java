@@ -11,6 +11,7 @@ public class ItemDoacao {
     private String conservacao;
     private String dataCadastro;
     private String status;
+    private Doador doador;
 
     public ItemDoacao(String nome,
                       String categoria,
@@ -18,7 +19,9 @@ public class ItemDoacao {
                       int quantidade,
                       String conservacao,
                       String dataCadastro,
-                      String status) {
+                      String status,
+                      Doador doador
+    ) {
         this.id = contadorId++;
         this.nome = nome;
         this.categoria = categoria;
@@ -27,6 +30,32 @@ public class ItemDoacao {
         this.conservacao = conservacao;
         this.dataCadastro = dataCadastro;
         this.status = status;
+        this.doador = doador;
+    }
+
+    public ItemDoacao(int id,
+                      String nome,
+                      String categoria,
+                      String descricao,
+                      int quantidade,
+                      String conservacao,
+                      String dataCadastro,
+                      String status,
+                      Doador doador
+    ) {
+        this.id = id;
+        this.nome = nome;
+        this.categoria = categoria;
+        this.descricao = descricao;
+        this.quantidade = quantidade;
+        this.conservacao = conservacao;
+        this.dataCadastro = dataCadastro;
+        this.status = status;
+        this.doador = doador;
+
+        if (id >= contadorId) {
+            contadorId = id + 1;
+        }
     }
 
     public int getId(){
@@ -79,6 +108,10 @@ public class ItemDoacao {
         this.status = status;
     }
 
+    public Doador getDoador(){
+        return doador;
+    }
+
     @Override
     public String toString() {
         return "[ID: " + id + "] " + nome +
@@ -86,6 +119,7 @@ public class ItemDoacao {
                 " | Quantidade: " + quantidade +
                 " | Conservação: " + conservacao +
                 " | Status: " + status +
-                " | Cadastrado em: " + dataCadastro;
+                " | Cadastrado em: " + dataCadastro +
+                " | [ID: " + doador.getId() + "] " + doador.getNome();
     }
 }

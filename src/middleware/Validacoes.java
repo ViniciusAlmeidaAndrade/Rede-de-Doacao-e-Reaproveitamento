@@ -3,6 +3,7 @@ package middleware;
 import exception.RegraDeNegocioException;
 import model.ItemDoacao;
 
+import java.sql.Connection;
 import java.util.List;
 
 public class Validacoes {
@@ -40,6 +41,12 @@ public class Validacoes {
     public void validarListaNaoVazia(List lista, String nomeLista) {
         if (lista == null || lista.isEmpty()) {
             throw new RegraDeNegocioException("Nao ha " + nomeLista + " no sistema.");
+        }
+    }
+
+    public void validarConexaoBanco(Connection conexao) {
+        if (conexao == null) {
+            throw new RegraDeNegocioException("Nao foi possivel abrir conexao com o banco de dados.");
         }
     }
 

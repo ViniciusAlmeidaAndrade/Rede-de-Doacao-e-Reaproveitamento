@@ -10,3 +10,6 @@
 bin/
 out/
 target/
+
+# Banco local
+data/*.db

@@ -16,6 +16,19 @@ public class Beneficiario extends Usuario {
         this.prioridade = prioridade;
     }
 
+    public Beneficiario (int id,
+                         String nome,
+                         String telefone,
+                         String endereco,
+                         String tipoBeneficiario,
+                         String prioridade,
+                         String email,
+                         String senha) {
+        super(id, nome, telefone, endereco, email, senha);
+        this.tipoBeneficiario = tipoBeneficiario;
+        this.prioridade = prioridade;
+    }
+
     public String getTipoBeneficiario(){
         return tipoBeneficiario;
     }
