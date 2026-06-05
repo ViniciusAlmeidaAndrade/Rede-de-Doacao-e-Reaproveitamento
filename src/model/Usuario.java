@@ -23,6 +23,28 @@ public class Usuario {
         this.senha = senha;
     }
 
+    public Usuario(int id,
+                   String nome,
+                   String telefone,
+                   String endereco,
+                   String email,
+                   String senha) {
+
+        this.id = id;
+        this.nome = nome;
+        this.telefone = telefone;
+        this.endereco = endereco;
+        this.email = email;
+        this.senha = senha;
+
+        if (id >= contadorId) {
+            contadorId = id + 1;
+        }
+    }
+
+    public int getId() {
+        return id;
+    }
     public String getNome() {
         return nome;
     }
