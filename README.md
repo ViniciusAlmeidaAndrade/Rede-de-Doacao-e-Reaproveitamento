@@ -2,7 +2,7 @@
 
 ## Descrição
 
-O objetivo desse projeto é construir uma aplicação orientada a objetos em Java que simule uma plataforma de doações, com foco em organização, regras de negócio, persistência de dados e responsabilidade social.
+O objetivo desse projeto é construir uma aplicação de console orientada a objetos em Java que simule uma plataforma de doações, com foco em organização, regras de negócio, persistência de dados e responsabilidade social.
 
 Muitas pessoas e organizações têm itens em bom estado que poderiam ser reaproveitados, mas faltam organização, priorização e rastreabilidade. Ao mesmo tempo, famílias, ONGs, escolas, abrigos e comunidades precisam de roupas, alimentos não perecíveis, materiais escolares, móveis e itens básicos.
 
@@ -224,4 +224,4 @@ Resultado esperado:
 
 O sistema simula uma rede de doação e reaproveitamento com foco em responsabilidade social. A solução permite organizar doadores, beneficiários, itens disponíveis, solicitações e entregas concluídas.
 
-Com a persistência em SQLite, os dados permanecem salvos após o encerramento do sistema, tornando a aplicação mais próxima de um sistema real. O relatório de doações realizadas ajuda a dar rastreabilidade às entregas e pode ser usado como evidência do impacto social gerado.
+Com a persistência em SQLite, os dados permanecem salvos após o encerramento do sistema, tornando a aplicação mais próxima de um sistema real. O relatório de doações realizadas ajuda a dar rastreabilidade às entregas.
